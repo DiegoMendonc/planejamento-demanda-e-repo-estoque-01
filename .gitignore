@@ -1,0 +1,51 @@
+# Segredos e configurações locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+.secrets/
+
+# Resíduos locais de ferramentas anteriores (fora do escopo atual)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Bases completas e artefatos regeneráveis
+dados/brutos/*
+!dados/brutos/.gitkeep
+dados/processados/*
+!dados/processados/.gitkeep
+*.db
+*.sqlite*
+*.dump
+*.backup
+*.parquet
+logs/
+*.log
+tmp/
+
+# Configurações de ferramentas e sistema
+.dbeaver/
+.metadata/
+.idea/
+.vscode/
+credentials-config.json
+data-sources.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Amostras em dados/amostras e consultas .sql podem ser versionadas.

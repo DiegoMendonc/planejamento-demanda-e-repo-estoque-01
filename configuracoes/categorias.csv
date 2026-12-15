@@ -1,0 +1,9 @@
+categoria_id;nome;quantidade_skus;sku_inicial;sku_final;custo_min_brl;custo_max_brl;amplitude_sazonal;mes_pico;tendencia_anual
+1;Fixadores e ferragens;100;1;100;2.00;90.00;0.10;9;0.03
+2;Materiais eletricos;90;101;190;5.00;350.00;0.15;10;0.05
+3;Materiais hidraulicos;80;191;270;4.00;250.00;0.20;1;0.04
+4;Tintas e complementos;80;271;350;15.00;450.00;0.30;9;0.05
+5;Ferramentas manuais;70;351;420;10.00;400.00;0.15;11;0.04
+6;Equipamentos de protecao;70;421;490;5.00;200.00;0.10;8;0.03
+7;Adesivos e vedantes;60;491;550;8.00;180.00;0.20;9;0.06
+8;Iluminacao e acessorios;50;551;600;8.00;300.00;0.25;11;0.08

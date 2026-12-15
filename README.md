@@ -2,8 +2,9 @@
 
 Projeto de portfólio de **Supply Chain e análise de dados**, com previsão de demanda por média móvel e sazonalidade e sugestão de reposição para cinco filiais.
 
-**Autor:** Diego Felipe Gonçalves Mendonça  
-**Status:** planejamento inicial; implementação ainda não iniciada.  
+**Autor:** Diego Felipe Gonçalves Mendonça
+**Status:** etapa 1 concluída como especificação; conexão com o banco e implementação SQL ainda pendentes.
+**Repositório:** [planejamento-demanda-e-repo-estoque-01](https://github.com/DiegoMendonc/planejamento-demanda-e-repo-estoque-01)
 **Publicação prevista:** repositório no GitHub, dashboard no Lovable e apresentação dos resultados no LinkedIn.
 
 > Todos os dados serão sintéticos. A empresa, os produtos e as operações serão fictícios. Resultados de simulação não representam ganhos comprovados de uma empresa real.
@@ -21,16 +22,18 @@ O cenário inicial será uma distribuidora de materiais de construção e manute
 | Item | Definição inicial |
 |---|---|
 | Rede | Um centro de distribuição (CD) e cinco filiais |
-| Catálogo | 600 SKUs, inicialmente distribuídos em oito categorias |
-| Histórico | 36 meses completos de operações diárias |
+| Catálogo | 600 SKUs em oito categorias; 120 de alto giro, 180 de médio, 180 de baixo e 120 intermitentes |
+| Histórico | 01/01/2023 a 31/12/2025: 36 meses completos, 1.096 dias |
 | Previsão | Mensal, por SKU e filial |
 | Reposição | Revisão semanal das necessidades das filiais |
 | Abastecimento | Transferências do CD para as filiais; entradas de fornecedores no CD |
 | Modelos | Média móvel de três meses, sazonal ingênuo e média móvel ajustada à sazonalidade |
-| Avaliação | Últimos seis meses reservados para testes sucessivos |
+| Avaliação | Julho a dezembro de 2025, com seis previsões sucessivas de um mês |
 | Visualização | Dashboard no Lovable |
 
-As datas exatas do histórico, as categorias, os parâmetros e as distribuições estatísticas serão definidos antes da geração. A base diária terá até 3.000 combinações SKU-filial por dia: o volume dependerá do calendário e da estratégia de armazenamento dos registros sem movimento.
+As datas, categorias, perfis de filiais e regras de geração estão definidos nas [premissas da simulação](documentacao/premissas_simulacao.md). O [dicionário de dados](documentacao/dicionario_dados.md) especifica campos, tipos, chaves e relacionamentos. Os CSVs em `configuracoes/` registram categorias, unidades e perfis de giro.
+
+Serão 3.288.000 linhas de demanda diária (600 SKUs × 5 filiais × 1.096 dias), inclusive zeros, e 3.945.600 linhas de estoque diário considerando também o CD. Isso não inclui pedidos e movimentos. O primeiro piloto usará 20 SKUs de todas as categorias e perfis, cinco filiais e o CD, de janeiro a março de 2023. A geração completa depende da medição de capacidade do banco.
 
 ### Fora da primeira versão
 
@@ -44,25 +47,47 @@ As datas exatas do histórico, as categorias, os parâmetros e as distribuiçõe
 
 | Ferramenta | Uso planejado |
 |---|---|
-| Python | Gerar dados reproduzíveis, validar a base e apoiar a avaliação dos modelos |
-| SQL | Consolidar o histórico, calcular previsões, indicadores e sugestões de reposição |
+| PostgreSQL no Supabase | Gerar os dados sintéticos, validar a base e calcular previsões, indicadores e sugestões de reposição em SQL |
+| DBeaver | Conectar ao PostgreSQL, executar consultas e conferir resultados |
 | Google Sheets | Conferir uma amostra de 10 a 20 SKUs e explicar as fórmulas |
 | Lovable | Construir a interface de exploração dos resultados |
 | GitHub | Versionar código, documentação e evidências do projeto |
 
-O banco SQL e a forma de conexão do dashboard ainda serão escolhidos. O Google Sheets receberá uma amostra e resultados agregados, evitando carregar toda a base diária. Credenciais e arquivos com segredos não deverão ser publicados.
+**Banco escolhido: PostgreSQL no Supabase, acessado pelo DBeaver.** O DBeaver é o cliente SQL; o PostgreSQL é o SGBD. Geração, validação e processamento dos dados serão feitos com scripts SQL executados pelo DBeaver. O dashboard Lovable consumirá resultados agregados pela API HTTPS do Supabase, com permissões de leitura e RLS. O DBeaver acessará o PostgreSQL por conexão com SSL. A arquitetura está definida; o projeto Supabase e as conexões ainda não foram provisionados ou testados.
+
+O Google Sheets receberá uma amostra e resultados agregados, evitando carregar toda a base diária. Credenciais e arquivos com segredos não deverão ser publicados. Consulte [a arquitetura e o guia do DBeaver](documentacao/arquitetura.md), com referências oficiais e passos de conexão.
+
+### Ambiente local
+
+Requer DBeaver com driver PostgreSQL, acesso a um projeto Supabase e Git para versionamento. Google Sheets será usado para conferência e Lovable para apresentação. **Este projeto não utiliza Python nem requer ambiente virtual ou instalação de pacotes.**
+
+1. Criar ou selecionar o projeto Supabase.
+2. Configurar a conexão PostgreSQL no DBeaver com SSL e certificado, conforme o [guia de arquitetura](documentacao/arquitetura.md).
+3. Executar `consultas_sql/00_verificar_conexao.sql` no editor SQL do DBeaver.
+4. Após a modelagem, executar os scripts numerados de criação, geração, validação e cálculo na ordem documentada.
+
+Por enquanto, somente o script de verificação de conexão foi entregue. O banco e o driver ainda não foram validados. O DBeaver não lê `.env` automaticamente; `.env.example` serve apenas como referência opcional dos campos de conexão. Credenciais devem permanecer locais.
+
+### Versionamento e isolamento
+
+Esta pasta possui seu próprio `.git`, ligado ao repositório informado, na branch local `codex/etapa-0`. Execute os comandos Git dentro dela. Currículos e arquivos de outros projetos ficam fora da raiz deste repositório.
+
+O `.gitignore` exclui `.env`, certificados, configurações locais do DBeaver, caches e bases completas. A amostra em `dados/amostras` poderá ser publicada após revisão. Arquivos locais de ferramentas anteriormente utilizadas também permanecem ignorados para evitar publicação acidental.
+
+**Verificações realizadas:** vínculo do repositório remoto confirmado e exclusões de arquivos locais conferidas com `git check-ignore`. A lista de arquivos candidatos ao versionamento contém apenas este projeto. Conexão ao banco, geração de dados e cálculos SQL ainda não foram testados. Os testes anteriores de um ambiente Python foram descontinuados com a alteração do escopo e não validam o fluxo atual.
 
 ### Fluxo planejado
 
 ```mermaid
 flowchart LR
-    A[Premissas e parâmetros] --> B[Gerador Python]
-    B --> C[Dados sintéticos]
-    C --> D[Validação e banco SQL]
+    A[Premissas e parâmetros] --> B[Scripts SQL pelo DBeaver]
+    B --> C[Dados sintéticos no PostgreSQL Supabase]
+    C --> D[Validação em SQL]
     D --> E[Previsões e avaliação]
     E --> F[Sugestões de reposição]
     E --> G[Conferência no Google Sheets]
-    F --> H[Dashboard no Lovable]
+    F --> K[Resultados agregados e API Supabase]
+    K --> H[Dashboard no Lovable]
     H --> I[Resultados e apresentação no LinkedIn]
 ```
 
@@ -81,7 +106,7 @@ flowchart LR
 | Parâmetros | Prazos, ciclos de revisão, múltiplos e regras de sazonalidade |
 | Resultados | Previsões por origem e horizonte, erros e sugestões de reposição |
 
-As chaves e regras de relacionamento serão detalhadas no dicionário de dados. A demanda simulada será preservada para avaliar o efeito das rupturas; sua disponibilidade é uma vantagem da simulação que pode não existir em uma operação real.
+As chaves e regras de relacionamento estão detalhadas no [dicionário de dados](documentacao/dicionario_dados.md), com diagrama e 16 tabelas planejadas: controle da execução, cadastros, operações e resultados. Os dados detalhados ficarão no schema privado `simulacao`; a camada pública do dashboard será definida na etapa 6. A demanda simulada será preservada para avaliar o efeito das rupturas; sua disponibilidade é uma vantagem da simulação que pode não existir em uma operação real.
 
 ## 5. Realismo e qualidade da simulação
 
@@ -90,13 +115,15 @@ As chaves e regras de relacionamento serão detalhadas no dicionário de dados. 
 - Tendência e variação aleatória com parâmetros documentados.
 - Promoções e eventos identificados no calendário.
 - Rupturas, devoluções e atrasos de entrega com regras explícitas.
-- Semente aleatória fixa e parâmetros versionados para reprodução.
+- Parâmetros versionados e geração SQL determinística por chaves, datas e semente documentada. A estratégia será implementada e validada na etapa 2; não depender da ordem incidental de execução de funções aleatórias.
 - Vendas limitadas pelo estoque disponível; demanda não atendida registrada separadamente.
 - Transferências conciliadas entre saída da origem e entrada no destino, respeitando o tempo em trânsito.
 - Validação do balanço: saldo final = saldo inicial + entradas - saídas, considerando ajustes documentados.
 - Unidades de medida consistentes por SKU e ausência de estoque negativo não justificado.
 
-Antes dos modelos, será definida a variável prevista: vendas líquidas, demanda solicitada ou uma estimativa ajustada para ruptura. Essa decisão deverá ser registrada e aplicada igualmente aos modelos comparados. **Vendas limitadas por falta de estoque não devem ser tratadas automaticamente como demanda integral.**
+**Variável prevista definida: demanda solicitada mensal por SKU e filial**, antes da limitação por estoque. A mesma variável será usada pelos três modelos, com histórico anterior à origem. Vendas atendidas, perdas por ruptura e devoluções serão medidas separadamente. Essa informação completa é conhecida por construção e não deve ser apresentada como disponível em qualquer empresa real.
+
+As filiais operam de segunda a sábado, exceto 1º de janeiro e 25 de dezembro no calendário didático. Prazos-base de transferência variam de 1 a 4 dias corridos; fornecedor virtual entrega ao CD em 14 dias. Revisão semanal, atrasos, promoções, devoluções e regras de alocação estão especificados nas premissas. Os valores são hipóteses do projeto, não estatísticas do setor.
 
 ## 6. Métodos de previsão
 
@@ -125,7 +152,7 @@ Previsão = média móvel da demanda dessazonalizada
            × índice sazonal do mês previsto
 ```
 
-Inicialmente, os índices serão estimados por categoria, usando apenas o histórico disponível na data de cada previsão e normalização com média anual igual a 1. O método de estimação deverá considerar tendência e ser documentado. Regras para índice zero, histórico insuficiente e produtos novos serão implementadas antes da avaliação.
+Os índices serão estimados por categoria usando anos completos anteriores à origem: taxa por dia aberto de cada mês dividida pela taxa diária do respectivo ano, média por mês e normalização dos doze índices para média 1. O ajuste sazonal usará taxas por dia aberto para separar efeito de calendário. As regras de histórico insuficiente e índice neutro estão nas premissas. O índice verdadeiro do gerador não será fornecido aos modelos.
 
 ## 7. Avaliação dos modelos
 
@@ -179,28 +206,32 @@ Filtros previstos: período, filial, categoria, SKU e modelo. O painel deverá i
 
 ## 10. Estrutura proposta do repositório
 
-Os caminhos abaixo são planejados; este README é a primeira entrega.
+O README, as configurações Git, o guia de arquitetura, as premissas, o dicionário, três CSVs de parâmetros e a consulta de conexão já existem. A geração e os cálculos de negócio ainda não foram implementados.
 
 ```text
-planejamento-demanda-reposicao/
+planejamento-demanda-e-repo-estoque-01/
 ├── README.md
 ├── .gitignore
-├── requirements.txt
-├── config/             # Parâmetros da simulação e planejamento
-├── data/
-│   ├── sample/         # Amostra pequena para demonstração
-│   ├── raw/            # Base gerada localmente
-│   └── processed/      # Agregações e resultados
-├── src/                # Geração, validação e processamento Python
-├── sql/                # Estrutura, consultas, previsões e reposição
-├── sheets/             # Instruções e fórmulas de conferência
-├── dashboard/          # Especificação e documentação do Lovable
-├── docs/               # Dicionário, premissas e decisões
-├── reports/            # Resultados e imagens para apresentação
-└── tests/              # Verificações de regras e integridade
+├── .gitattributes
+├── .env.example
+├── configuracoes/      # categorias.csv, unidades.csv e perfis_giro.csv
+├── dados/
+│   ├── amostras/       # Base pequena para demonstração e conferência
+│   ├── brutos/         # Exportações dos dados simulados, antes de agregações
+│   └── processados/    # Exportações das agregações e resultados
+├── consultas_sql/     # Comandos para criar, gerar e analisar os dados no banco
+├── planilhas/         # Instruções e fórmulas de conferência no Google Sheets
+├── painel/            # Especificação e documentação do dashboard no Lovable
+├── documentacao/      # Dicionário de dados, premissas e decisões
+├── relatorios/        # Resultados e imagens para apresentação
+└── validacoes/        # Consultas SQL para conferir regras e integridade
 ```
 
-O repositório publicará código e amostra pequena. A base completa deverá ser regenerável localmente; a estratégia de armazenamento será definida conforme volume e limites da plataforma.
+O repositório publicará scripts SQL e amostra pequena. A base completa deverá ser regenerável no PostgreSQL; a estratégia de armazenamento será definida conforme volume e limites da plataforma. Fazer uma carga piloto antes de gerar o histórico completo, pois geração e armazenamento consumirão recursos do banco Supabase.
+
+Os nomes das pastas estão em português, sem espaços ou acentos, para facilitar seu uso nos caminhos e comandos. `consultas_sql` contém os arquivos de instruções executados no DBeaver; os dados ficam armazenados no PostgreSQL. A pasta `dados` será usada para amostras e exportações, quando necessárias.
+
+`README.md`, `.gitignore`, `.gitattributes`, `.env.example` e `.gitkeep` mantêm seus nomes técnicos para funcionar com as ferramentas. `.git` guarda o histórico do repositório. A pasta local `.venv`, remanescente da configuração anterior e ignorada pelo Git, não participa deste projeto em SQL.
 
 ## 11. Checklist de andamento
 
@@ -210,28 +241,36 @@ O repositório publicará código e amostra pequena. A base completa deverá ser
 
 - [x] Definir o problema de previsão e reposição para cinco filiais.
 - [x] Definir o escopo inicial de 600 SKUs, CD e 36 meses de histórico.
-- [x] Definir o fluxo previsto com Python, SQL, Sheets, Lovable e GitHub.
+- [x] Definir o fluxo previsto com PostgreSQL, DBeaver, Sheets, Lovable e GitHub, sem Python.
 - [x] Criar o primeiro README e o checklist de acompanhamento.
-- [ ] Escolher o banco SQL e a arquitetura de acesso do dashboard.
-- [ ] Criar o repositório dedicado no GitHub, sem publicar arquivos pessoais de outros projetos.
-- [ ] Configurar ambiente, dependências e regras do `.gitignore`.
+- [x] Escolher o banco SQL e a arquitetura de acesso do dashboard: PostgreSQL/Supabase, DBeaver e API HTTPS com leitura controlada.
+- [x] Criar o repositório dedicado no GitHub, sem publicar arquivos pessoais de outros projetos: remoto confirmado e cópia local isolada vinculada.
+- [x] Preparar estrutura SQL, regras do `.gitignore`, documentação de conexão e referência de credenciais locais.
+- [ ] Validar os pré-requisitos operacionais: DBeaver, driver PostgreSQL e conexão Supabase.
 
-**Critério de conclusão:** escopo registrado, ambiente reproduzível e repositório dedicado configurado.
+**Critério de conclusão:** escopo registrado, repositório dedicado configurado e pré-requisitos operacionais validados. Documentação e estrutura local estão prontas; a etapa 0 permanece parcialmente concluída até validar o acesso pelo DBeaver.
+
+**Pendências de ativação e publicação:**
+
+- [ ] Criar ou selecionar o projeto Supabase e informar credenciais locais.
+- [ ] Configurar o DBeaver e validar a conexão PostgreSQL com SSL.
+- [ ] Executar `consultas_sql/00_verificar_conexao.sql` no DBeaver com sucesso.
+- [ ] Publicar os arquivos desta configuração no GitHub; alterações preparadas apenas localmente.
 
 ### Etapa 1 - Premissas e modelagem
 
-- [ ] Definir datas, categorias, unidades e perfis das cinco filiais.
-- [ ] Definir prazos de entrega, múltiplos e regras de abastecimento.
-- [ ] Definir a variável de demanda prevista e o tratamento de rupturas e devoluções.
-- [ ] Criar diagrama de dados, chaves e dicionário de campos.
-- [ ] Registrar os parâmetros de sazonalidade, tendência e aleatoriedade.
+- [x] Definir datas, categorias, unidades e perfis das cinco filiais: premissas e CSVs em `configuracoes/`.
+- [x] Definir prazos de entrega, múltiplos e regras de abastecimento: seções 2, 6 e 7 das premissas.
+- [x] Definir a variável de demanda prevista e o tratamento de rupturas e devoluções: seção 5 das premissas.
+- [x] Criar diagrama de dados, chaves e dicionário de campos: `documentacao/dicionario_dados.md`.
+- [x] Registrar os parâmetros de sazonalidade, tendência e aleatoriedade: CSVs e seções 3 e 4 das premissas.
 
-**Critério de conclusão:** regras documentadas e tabelas com granularidade e relacionamentos definidos.
+**Critério de conclusão:** regras documentadas e tabelas com granularidade e relacionamentos definidos. Concluído como especificação; não significa tabelas criadas, dados gerados ou consultas executadas no banco.
 
 ### Etapa 2 - Base sintética
 
-- [ ] Implementar gerador Python com semente fixa.
-- [ ] Gerar primeiro uma amostra pequena para conferir as regras.
+- [ ] Implementar gerador em SQL com parâmetros e estratégia determinística documentados.
+- [ ] Gerar primeiro o piloto de 20 SKUs e cinco filiais, de janeiro a março de 2023, para conferir as regras e medir capacidade.
 - [ ] Gerar os 600 SKUs, as cinco filiais e o histórico completo.
 - [ ] Simular pedidos, recebimentos, transferências e saldos consistentes.
 - [ ] Validar chaves, duplicidades, unidades, balanços e registros de ruptura.
@@ -241,7 +280,7 @@ O repositório publicará código e amostra pequena. A base completa deverá ser
 
 ### Etapa 3 - SQL e conferência no Sheets
 
-- [ ] Criar tabelas e rotina de carga no banco escolhido.
+- [ ] Consolidar e revisar a estrutura e a rotina de geração/carga criadas para o piloto da etapa 2.
 - [ ] Consolidar o calendário mensal por SKU e filial.
 - [ ] Implementar média móvel de três meses sem usar dados futuros.
 - [ ] Implementar sazonal ingênuo e ajuste sazonal.
@@ -286,7 +325,7 @@ O repositório publicará código e amostra pequena. A base completa deverá ser
 
 - [ ] Atualizar este README com instruções reais de instalação e execução.
 - [ ] Publicar código, documentação e amostra no GitHub.
-- [ ] Registrar versões das dependências e comandos de reprodução.
+- [ ] Registrar versões de PostgreSQL e DBeaver, configurações e ordem dos scripts SQL para reprodução.
 - [ ] Revisar dados pessoais, segredos, licença e permissões de uso.
 - [ ] Produzir imagens e síntese dos resultados e limitações.
 - [ ] Redigir a publicação para o LinkedIn.
@@ -301,6 +340,10 @@ Registrar uma linha ao concluir cada sessão. Preferir evidências concretas, co
 | Sessão | Entrega ou atividade | Evidência | Pendência / próximo passo |
 |---|---|---|---|
 | Inicial | Definição do escopo e criação do README | Este documento | Escolher banco SQL e detalhar premissas de geração |
+| Etapa 0 - configuração inicial | PostgreSQL/Supabase e DBeaver definidos; remoto confirmado; configuração inicial com Python, posteriormente descontinuada | Histórico local; configuração substituída pelo escopo SQL abaixo | Não utilizar o ambiente anterior neste projeto |
+| Etapa 0 - revisão de escopo | Python retirado; geração, validação e processamento transferidos para SQL pelo DBeaver; checklist ajustado | Este README, `documentacao/arquitetura.md`, `.gitignore`, `consultas_sql/00_verificar_conexao.sql` | Validar conexão Supabase/DBeaver e detalhar o dicionário de dados |
+| Organização das pastas | Pastas renomeadas em português; caminhos internos e regras de exclusão atualizados | Estrutura desta seção e `.gitignore` | Seguir com a conexão e a modelagem de dados |
+| Etapa 1 - premissas e modelagem | Calendário, catálogo, giro, demanda, abastecimento e modelo lógico definidos; contagens dos CSVs conferidas | `documentacao/premissas_simulacao.md`, `documentacao/dicionario_dados.md`, `configuracoes/` | Validar conexão e implementar estrutura SQL e piloto da etapa 2 |
 
 ### Modelo para novas atualizações
 
@@ -316,6 +359,6 @@ Próximo passo:
 
 ## 13. Próxima entrega
 
-**Detalhar o dicionário de dados e os parâmetros da simulação.** Em seguida, implementar um gerador com poucos SKUs e conferir os fluxos antes de expandir para os 600 produtos.
+**Validar a conexão no DBeaver e implementar a etapa 2: estrutura SQL e geração do piloto de 20 SKUs.** Usar o dicionário e os parâmetros já definidos, validar a reprodução e o balanço de estoque e medir o banco antes de expandir para os 600 produtos.
 
-Ainda não existem scripts, banco, planilha ou dashboard entregues neste projeto. As instruções executáveis serão adicionadas à medida que essas etapas forem implementadas.
+Foi entregue o script SQL de verificação de conexão. Geração de dados, tabelas de negócio, validações, previsão e reposição serão implementadas em SQL nas próximas etapas. A planilha e o dashboard também permanecem pendentes. As conexões externas ainda dependem da ativação descrita acima.

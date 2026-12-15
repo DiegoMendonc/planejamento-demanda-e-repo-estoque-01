@@ -1,0 +1,7 @@
+unidade_id;codigo;nome;tipo;cidade_referencia;fator_demanda;prazo_transferencia_dias;prioridade_desempate
+0;CD01;Centro de distribuicao;CD;Ponta Grossa;0.00;0;0
+1;F01;Filial Centro;FILIAL;Ponta Grossa;1.25;1;1
+2;F02;Filial Metropolitana;FILIAL;Curitiba;1.10;2;2
+3;F03;Filial Norte;FILIAL;Londrina;1.00;3;3
+4;F04;Filial Oeste;FILIAL;Cascavel;0.85;4;4
+5;F05;Filial Regional;FILIAL;Guarapuava;0.80;2;5

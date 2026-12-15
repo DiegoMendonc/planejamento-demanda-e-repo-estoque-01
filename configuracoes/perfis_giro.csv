@@ -1,0 +1,5 @@
+perfil;quantidade_skus;demanda_base_min;demanda_base_max;probabilidade_compra;quantidade_lote_min;quantidade_lote_max;estoque_seguranca_dias
+ALTO;120;2.00;8.00;1.00;0;0;7
+MEDIO;180;0.50;2.00;1.00;0;0;7
+BAIXO;180;0.10;0.50;1.00;0;0;7
+INTERMITENTE;120;0.24;0.24;0.08;1;5;7
