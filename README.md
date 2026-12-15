@@ -3,8 +3,11 @@
 Projeto de portfólio de **Supply Chain e análise de dados**, com previsão de demanda por média móvel e sazonalidade e sugestão de reposição para cinco filiais.
 
 **Autor:** Diego Felipe Gonçalves Mendonça
+
 **Status:** etapa 1 concluída como especificação; conexão com o banco e implementação SQL ainda pendentes.
+
 **Repositório:** [planejamento-demanda-e-repo-estoque-01](https://github.com/DiegoMendonc/planejamento-demanda-e-repo-estoque-01)
+
 **Publicação prevista:** repositório no GitHub, dashboard no Lovable e apresentação dos resultados no LinkedIn.
 
 > Todos os dados serão sintéticos. A empresa, os produtos e as operações serão fictícios. Resultados de simulação não representam ganhos comprovados de uma empresa real.
